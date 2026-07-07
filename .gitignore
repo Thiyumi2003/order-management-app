@@ -1,0 +1,7 @@
+node_modules/
+build/
+Backend/bin/
+Backend/obj/
+Frontend/build/
+Frontend/node_modules/
+*.log
