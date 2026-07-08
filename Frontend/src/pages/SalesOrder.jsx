@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   fetchClients,
   fetchItems,
@@ -12,16 +12,24 @@ import {
 import OrderForm from '../components/OrderForm';
 import OrderItemsTable from '../components/OrderItemsTable';
 import OrderSummary from '../components/OrderSummary';
+import Toast from '../components/Toast';
+import OrderPrintTemplate from '../components/OrderPrintTemplate';
+import { buildSelectedClient } from './salesOrderUtils';
 import '../styles/SalesOrder.css';
+import '../styles/Toast.css';
+import '../styles/Print.css';
 
 const SalesOrder = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const { orderId } = useParams();
   const clients = useSelector(selectClients);
   const items = useSelector(selectItems);
   const loading = useSelector(selectLoading);
   const error = useSelector(selectError);
+  const hasClients = clients.length > 0;
+  const hasItems = items.length > 0;
 
   const [selectedClient, setSelectedClient] = useState(null);
   const [orderItems, setOrderItems] = useState([]);
@@ -32,23 +40,26 @@ const SalesOrder = () => {
   const [status, setStatus] = useState('Pending');
   const [isEditMode, setIsEditMode] = useState(false);
   const [editOrderId, setEditOrderId] = useState(null);
+  const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
 
   useEffect(() => {
-    // Fetch clients and items on component mount
-    dispatch(fetchClients());
-    dispatch(fetchItems());
+    if (!hasClients) {
+      dispatch(fetchClients());
+    }
 
-    // If orderId exists, fetch the order
+    if (!hasItems) {
+      dispatch(fetchItems());
+    }
+
     if (orderId) {
       setIsEditMode(true);
       setEditOrderId(parseInt(orderId));
       fetchOrderData(orderId);
     } else {
-      // Generate new invoice number for new orders
       const timestamp = Date.now();
       setInvoiceNo(`INV-${new Date().getFullYear()}-${String(timestamp).slice(-4)}`);
     }
-  }, [dispatch, orderId]);
+  }, [dispatch, orderId, hasClients, hasItems]);
 
   const fetchOrderData = async (id) => {
     try {
@@ -60,19 +71,10 @@ const SalesOrder = () => {
         setReferenceNo(order.referenceNo || '');
         setNote(order.note || '');
         setStatus(order.status || 'Pending');
-        setSelectedClient({
-          clientId: order.clientId,
-          clientName: order.client.clientName,
-          address1: order.client.address1,
-          address2: order.client.address2,
-          address3: order.client.address3,
-          suburb: order.client.suburb,
-          state: order.client.state,
-          postCode: order.client.postCode,
-        });
-        
+        setSelectedClient(buildSelectedClient(order, clients));
+
         // Transform order items with calculated amounts
-        const items = order.orderItems.map((oi, index) => ({
+        const items = (order.orderItems || []).map((oi, index) => ({
           id: Date.now() + index,
           itemId: oi.itemId,
           quantity: oi.quantity,
@@ -86,17 +88,43 @@ const SalesOrder = () => {
           itemCode: oi.itemCode || '',
         }));
         setOrderItems(items);
+
+        // Auto-print if query param is present
+        const searchParams = new URLSearchParams(location.search);
+        if (searchParams.get('print') === 'true') {
+          setTimeout(() => window.print(), 500); // small delay to allow render
+        }
       }
     } catch (error) {
       console.error('Error fetching order:', error);
-      alert('Error loading order data');
+      setToast({ show: true, message: 'Error loading order data', type: 'error' });
     }
   };
 
   const handleClientSelect = (clientId) => {
     const client = clients.find((c) => c.clientId === clientId);
     if (client) {
-      setSelectedClient({ ...client });
+      setSelectedClient({
+        clientId: client.clientId,
+        clientName: client.clientName || '',
+        address1: client.address1 || '',
+        address2: client.address2 || '',
+        address3: client.address3 || '',
+        suburb: client.suburb || '',
+        state: client.state || '',
+        postCode: client.postCode || '',
+      });
+    } else {
+      setSelectedClient({
+        clientId: clientId,
+        clientName: '',
+        address1: '',
+        address2: '',
+        address3: '',
+        suburb: '',
+        state: '',
+        postCode: '',
+      });
     }
   };
 
@@ -138,7 +166,7 @@ const SalesOrder = () => {
 
   const handleSaveOrder = async () => {
     if (!selectedClient || orderItems.length === 0) {
-      alert('Please select a customer and add at least one item');
+      setToast({ show: true, message: 'Please select a customer and add at least one item', type: 'error' });
       return;
     }
 
@@ -176,16 +204,25 @@ const SalesOrder = () => {
       }
 
       if (response.ok) {
-        alert(isEditMode ? 'Order updated successfully!' : 'Order saved successfully!');
-        // Navigate back to home
-        navigate('/');
+        setToast({ show: true, message: isEditMode ? 'Order updated successfully!' : 'Order saved successfully!', type: 'success' });
+        if (!isEditMode) {
+          const savedOrder = await response.json();
+          setTimeout(() => navigate(`/sales-order/${savedOrder.orderId}`), 1500);
+        }
       } else {
-        alert('Error saving order');
+        const errBody = await response.json().catch(() => null);
+        const errMsg = errBody?.message || `Server error ${response.status}`;
+        console.error('Save order error:', errBody);
+        setToast({ show: true, message: 'Error saving order: ' + errMsg, type: 'error' });
       }
     } catch (error) {
       console.error('Error:', error);
-      alert('Error saving order: ' + error.message);
+      setToast({ show: true, message: 'Error saving order: ' + error.message, type: 'error' });
     }
+  };
+
+  const handlePrint = () => {
+    window.print();
   };
 
   if (loading) {
@@ -194,10 +231,22 @@ const SalesOrder = () => {
 
   return (
     <div className="sales-order-container">
+      {toast.show && (
+        <Toast 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={() => setToast({ ...toast, show: false })} 
+        />
+      )}
       {error && <div className="error-banner">Error loading customers: {error}</div>}
       <div className="header">
         <h1>Sales Order {isEditMode ? '(Edit Mode)' : ''}</h1>
         <div className="header-actions">
+          {isEditMode && (
+            <button className="print-button" onClick={handlePrint} style={{ background: '#4b5563', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer', marginRight: '10px' }}>
+              🖨️ Print
+            </button>
+          )}
           <button className="cancel-button" onClick={() => navigate('/')}>
             ❌ Cancel
           </button>
@@ -240,6 +289,18 @@ const SalesOrder = () => {
 
       <div className="summary-section">
         <OrderSummary totals={totals} />
+      </div>
+
+      <div className="print-template-container">
+        <OrderPrintTemplate 
+          invoiceNo={invoiceNo}
+          invoiceDate={invoiceDate}
+          referenceNo={referenceNo}
+          selectedClient={selectedClient}
+          orderItems={orderItems}
+          totals={totals}
+          status={status}
+        />
       </div>
     </div>
   );

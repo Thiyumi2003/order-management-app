@@ -50,7 +50,7 @@ namespace OrderManagement.Infrastructure.Data
                 entity.HasKey(e => e.OrderId);
                 entity.Property(e => e.InvoiceNo).IsRequired().HasMaxLength(50);
                 entity.Property(e => e.ReferenceNo).HasMaxLength(100);
-                entity.Property(e => e.Note).HasColumnType("nvarchar(max)");
+                entity.Property(e => e.Note).HasColumnType("TEXT");
                 entity.Property(e => e.Status).HasMaxLength(50).HasDefaultValue("Pending");
                 entity.Property(e => e.TotalExcl).HasPrecision(10, 2);
                 entity.Property(e => e.TotalTax).HasPrecision(10, 2);

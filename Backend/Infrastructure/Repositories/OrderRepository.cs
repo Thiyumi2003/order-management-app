@@ -116,6 +116,7 @@ namespace OrderManagement.Infrastructure.Repositories
                 existingOrder.InvoiceDate = order.InvoiceDate;
                 existingOrder.ReferenceNo = order.ReferenceNo;
                 existingOrder.Note = order.Note;
+                existingOrder.Status = order.Status;
                 existingOrder.TotalExcl = order.TotalExcl;
                 existingOrder.TotalTax = order.TotalTax;
                 existingOrder.TotalIncl = order.TotalIncl;

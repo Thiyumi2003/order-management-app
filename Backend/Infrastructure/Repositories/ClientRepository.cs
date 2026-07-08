@@ -29,9 +29,9 @@ namespace OrderManagement.Infrastructure.Repositories
                 // Fallback sample data when DB is unavailable
                 return new List<Client>
                 {
-                    new Client { ClientId = 1, ClientName = "John Traders Pvt Ltd", Address1 = "No. 22, Main Street", Suburb = "Colombo", State = "WP", PostCode = "00300" },
-                    new Client { ClientId = 2, ClientName = "ABC Trading Company", Address1 = "No. 45, High Street", Suburb = "Kandy", State = "CP", PostCode = "20000" },
-                    new Client { ClientId = 3, ClientName = "XYZ Enterprises", Address1 = "No. 15, Galle Street", Suburb = "Colombo", State = "WP", PostCode = "00100" }
+                    new Client { ClientId = 1, ClientName = "John Traders Pvt Ltd", Address1 = "No. 22, Main Street", Address2 = "Colombo 03", Address3 = "Western Province", Suburb = "Colombo", State = "WP", PostCode = "00300" },
+                    new Client { ClientId = 2, ClientName = "ABC Trading Company", Address1 = "No. 45, High Street", Address2 = "Kandy Road", Address3 = "Central Province", Suburb = "Kandy", State = "CP", PostCode = "20000" },
+                    new Client { ClientId = 3, ClientName = "XYZ Enterprises", Address1 = "No. 15, Galle Street", Address2 = "Fort", Address3 = "Western Province", Suburb = "Colombo", State = "WP", PostCode = "00100" }
                 };
             }
         }
@@ -47,9 +47,9 @@ namespace OrderManagement.Infrastructure.Repositories
                 // Fallback lookup in sample data
                 var samples = await Task.FromResult(new List<Client>
                 {
-                    new Client { ClientId = 1, ClientName = "John Traders Pvt Ltd", Address1 = "No. 22, Main Street", Suburb = "Colombo", State = "WP", PostCode = "00300" },
-                    new Client { ClientId = 2, ClientName = "ABC Trading Company", Address1 = "No. 45, High Street", Suburb = "Kandy", State = "CP", PostCode = "20000" },
-                    new Client { ClientId = 3, ClientName = "XYZ Enterprises", Address1 = "No. 15, Galle Street", Suburb = "Colombo", State = "WP", PostCode = "00100" }
+                    new Client { ClientId = 1, ClientName = "John Traders Pvt Ltd", Address1 = "No. 22, Main Street", Address2 = "Colombo 03", Address3 = "Western Province", Suburb = "Colombo", State = "WP", PostCode = "00300" },
+                    new Client { ClientId = 2, ClientName = "ABC Trading Company", Address1 = "No. 45, High Street", Address2 = "Kandy Road", Address3 = "Central Province", Suburb = "Kandy", State = "CP", PostCode = "20000" },
+                    new Client { ClientId = 3, ClientName = "XYZ Enterprises", Address1 = "No. 15, Galle Street", Address2 = "Fort", Address3 = "Western Province", Suburb = "Colombo", State = "WP", PostCode = "00100" }
                 });
 
                 return samples.FirstOrDefault(c => c.ClientId == clientId);

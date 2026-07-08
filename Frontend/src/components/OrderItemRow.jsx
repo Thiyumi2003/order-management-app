@@ -95,9 +95,9 @@ const OrderItemRow = ({
       <td>{item.quantity}</td>
       <td>{item.price}</td>
       <td>{item.taxRate}%</td>
-      <td>{item.exclAmount.toFixed(2)}</td>
-      <td>{item.taxAmount.toFixed(2)}</td>
-      <td>{item.inclAmount.toFixed(2)}</td>
+      <td>{(item.exclAmount || 0).toFixed(2)}</td>
+      <td>{(item.taxAmount || 0).toFixed(2)}</td>
+      <td>{(item.inclAmount || 0).toFixed(2)}</td>
       <td>
         <button className="edit-btn" onClick={() => setIsEditing(true)}>
           ✏️

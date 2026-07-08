@@ -119,20 +119,21 @@ namespace OrderManagement.Application.Services
             if (existingOrder == null)
                 throw new Exception($"Order with ID {orderId} not found");
 
-            // Update basic fields
-            existingOrder.InvoiceNo = updateOrderDto.InvoiceNo;
-            existingOrder.ClientId = updateOrderDto.ClientId;
-            existingOrder.InvoiceDate = updateOrderDto.InvoiceDate;
-            existingOrder.ReferenceNo = updateOrderDto.ReferenceNo;
-            existingOrder.Note = updateOrderDto.Note;
-            existingOrder.Status = updateOrderDto.Status ?? existingOrder.Status;
-            existingOrder.UpdatedDate = DateTime.Now;
+            var updatedOrder = new Order
+            {
+                OrderId = orderId,
+                InvoiceNo = updateOrderDto.InvoiceNo,
+                ClientId = updateOrderDto.ClientId,
+                InvoiceDate = updateOrderDto.InvoiceDate,
+                ReferenceNo = updateOrderDto.ReferenceNo,
+                Note = updateOrderDto.Note,
+                Status = updateOrderDto.Status ?? existingOrder.Status,
+                OrderItems = new List<OrderItem>()
+            };
 
             // Recalculate totals
             decimal totalExcl = 0;
             decimal totalTax = 0;
-
-            existingOrder.OrderItems.Clear();
 
             foreach (var itemDto in updateOrderDto.OrderItems)
             {
@@ -158,18 +159,18 @@ namespace OrderManagement.Application.Services
                     CreatedDate = DateTime.Now
                 };
 
-                existingOrder.OrderItems.Add(orderItem);
+                updatedOrder.OrderItems.Add(orderItem);
                 totalExcl += exclAmount;
                 totalTax += taxAmount;
             }
 
-            existingOrder.TotalExcl = totalExcl;
-            existingOrder.TotalTax = totalTax;
-            existingOrder.TotalIncl = totalExcl + totalTax;
+            updatedOrder.TotalExcl = totalExcl;
+            updatedOrder.TotalTax = totalTax;
+            updatedOrder.TotalIncl = totalExcl + totalTax;
 
             // Update order
-            var updatedOrder = await _orderRepository.UpdateOrderAsync(existingOrder);
-            return MapOrderToDto(updatedOrder);
+            var savedOrder = await _orderRepository.UpdateOrderAsync(updatedOrder);
+            return MapOrderToDto(savedOrder);
         }
 
         public async Task<bool> DeleteOrderAsync(int orderId)

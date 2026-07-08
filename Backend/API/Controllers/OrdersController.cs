@@ -116,7 +116,15 @@ namespace OrderManagement.API.Controllers
             try
             {
                 if (!ModelState.IsValid)
-                    return BadRequest(ModelState);
+                {
+                    var errors = ModelState
+                        .Where(x => x.Value.Errors.Count > 0)
+                        .ToDictionary(
+                            kvp => kvp.Key,
+                            kvp => kvp.Value.Errors.Select(e => e.ErrorMessage).ToArray()
+                        );
+                    return BadRequest(new { message = "Validation failed", errors });
+                }
 
                 var order = await _orderService.UpdateOrderAsync(id, updateOrderDto);
                 return Ok(order);

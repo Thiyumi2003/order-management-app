@@ -10,6 +10,7 @@ const Home = () => {
   const dispatch = useDispatch();
   const orders = useSelector(selectOrders);
   const loading = useSelector(selectLoading);
+  const hasOrders = orders.length > 0;
 
   useEffect(() => {
     dispatch(fetchOrders());
@@ -19,13 +20,9 @@ const Home = () => {
     navigate('/sales-order');
   };
 
-  const handleRowDoubleClick = (orderId) => {
-    navigate(`/sales-order/${orderId}`);
+  const handleRowDoubleClick = (orderId, autoPrint = false) => {
+    navigate(`/sales-order/${orderId}${autoPrint ? '?print=true' : ''}`);
   };
-
-  if (loading) {
-    return <div className="loading">Loading orders...</div>;
-  }
 
   return (
     <div className="home-container">
