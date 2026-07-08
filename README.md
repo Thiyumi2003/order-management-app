@@ -41,13 +41,28 @@ The frontend will open at http://localhost:3000.
 
 ## Screenshots
 
-![Home page](screenshots/home.png)
-
-![Sales order page](screenshots/sales%20order.png)
-
-![Order item editor](screenshots/order%20item.png)
-
-![Edit sales order view](screenshots/edit%20sales%20order.png)
+<table>
+  <tr>
+    <td align="center">
+      <img src="screenshots/home.png" alt="Home page" width="320" /><br />
+      <b>Home page</b>
+    </td>
+    <td align="center">
+      <img src="screenshots/sales%20order.png" alt="Sales order page" width="320" /><br />
+      <b>Sales order page</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="screenshots/order%20item.png" alt="Order item editor" width="320" /><br />
+      <b>Order item editor</b>
+    </td>
+    <td align="center">
+      <img src="screenshots/edit%20sales%20order.png" alt="Edit sales order view" width="320" /><br />
+      <b>Edit sales order view</b>
+    </td>
+  </tr>
+</table>
 
 ## Documentation
 
